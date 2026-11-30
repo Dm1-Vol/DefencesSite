@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Диссоветы</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #0a3d62; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        .btn { display: inline-block; padding: 6px 12px; text-decoration: none; border-radius: 4px; color: white; }
+        .btn-add { background: #27ae60; padding: 10px 20px; margin-bottom: 20px; }
+        .btn-edit { background: #2980b9; }
+        .btn-delete { background: #c0392b; }
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        h1 { color: #0a3d62; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Диссертационные советы</h1>
+        <div>
+            <a href="{% url 'list' %}" class="btn" style="background: #95a5a6; margin-right: 10px;">← К защитам</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'council_create' %}" class="btn btn-add">+ Добавить совет</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Шифр</th>
+                <th>Специальность</th>
+                <th>Председатель</th>
+                <th>Учёный секретарь</th>
+                {% if user.is_authenticated %}<th>Действия</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for council in councils %}
+            <tr>
+                <td>{{ council.code }}</td>
+                <td>{{ council.specialty }}</td>
+                <td>{{ council.chairman }}</td>
+                <td>{{ council.secretary }}</td>
+                {% if user.is_authenticated %}
+                <td>
+                    <a href="{% url 'council_edit' council.pk %}" class="btn btn-edit">Ред.</a>
+                    <a href="{% url 'council_delete' council.pk %}" class="btn btn-delete">Уд.</a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center;">Нет диссоветов</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

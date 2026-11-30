@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        form { background: #f9f9f9; padding: 20px; border-radius: 8px; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #0a3d62; color: white; padding: 10px 20px; border: none; border-radius: 4px; margin-top: 20px; cursor: pointer; }
+        .cancel { background: #95a5a6; margin-left: 10px; text-decoration: none; padding: 10px 20px; display: inline-block; color: white; border-radius: 4px; }
+        h1 { color: #0a3d62; }
+        .errorlist { color: #c0392b; list-style: none; padding: 0; margin: 5px 0; }
+        .errorlist li { background: #fee; padding: 5px 10px; border-radius: 4px; margin: 3px 0; }
+    </style>
+</head>
+<body>
+    {% if not user.is_authenticated %}
+        <p style="color: red; font-size: 18px;">Доступ запрещён. <a href="{% url 'login' %}">Войдите</a> как сотрудник.</p>
+    {% else %}
+        <h1>{{ title }}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Сохранить</button>
+            <a href="{% url 'list' %}" class="cancel">Отмена</a>
+        </form>
+    {% endif %}
+</body>
+</html>
