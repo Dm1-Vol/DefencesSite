@@ -53,7 +53,7 @@ def list_view(request):
     defences = Defence.objects.all()
     councils = DissertationCouncil.objects.all()
 
-    # Получаем параметры фильтрации из URL (GET-запрос)
+
     council_id = request.GET.get('council')
     status = request.GET.get('status')
     search = request.GET.get('search')
@@ -63,7 +63,7 @@ def list_view(request):
     if status:
         defences = defences.filter(status=status)
     if search:
-        # Ищем по названию ИЛИ автору
+
         from django.db.models import Q
         defences = defences.filter(Q(title__icontains=search) | Q(author__icontains=search))
 
