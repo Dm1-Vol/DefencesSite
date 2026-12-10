@@ -41,12 +41,13 @@ class Defence(models.Model):
         return f"{self.author} — {self.title[:50]}"
 
     def clean(self):
-        if self.status == 'defended' and self.defence_date > date.today():
-            raise ValidationError('Дата защиты не может быть в будущем для уже защищённой диссертации')
-        if self.status == 'failed' and self.defence_date > date.today():
-            raise ValidationError('Дата защиты не может быть в будущем для диссертации, которая не защищена')
-        if self.status == 'scheduled' and self.defence_date < date.today():
-            raise ValidationError('Дата защиты не может быть назначена на прошедшую дату')
+        if self.defence_date:
+            if self.status == 'defended' and self.defence_date > date.today():
+                raise ValidationError('Дата защиты не может быть в будущем для защищенной диссертации')
+            if self.status == 'failed' and self.defence_date > date.today():
+                raise ValidationError('Дата защиты не может быть в будущем для диссертации, которая не защищена')
+            if self.status == 'scheduled' and self.defence_date < date.today():
+                raise ValidationError('Дата защиты не может быть назначена на прошедшую дату')
 
     class Meta:
         verbose_name = 'Защита'

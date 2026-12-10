@@ -4,6 +4,7 @@ from .models import Defence, DissertationCouncil, DefenceDocument
 from django.forms import ModelForm
 from django import forms
 from django.contrib.auth import authenticate, login, logout
+from django.db.models import Q  # Перенес импорт наверх для чистоты
 
 
 def login_view(request):
@@ -27,18 +28,11 @@ def logout_view(request):
 class DefenceForm(ModelForm):
     class Meta:
         model = Defence
-        fields = ['council', 'title', 'defence_type', 'defence_date', 'status', 'author']  # Добавили council
+        fields = ['council', 'title', 'defence_type', 'defence_date', 'status', 'author']
         widgets = {
             'defence_date': forms.DateInput(attrs={'type': 'date'}),
             'title': forms.Textarea(attrs={'rows': 3}),
         }
-
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-        instance.full_clean()
-        if commit:
-            instance.save()
-        return instance
 
 
 class CouncilForm(ModelForm):
@@ -49,22 +43,26 @@ class CouncilForm(ModelForm):
             'code': forms.TextInput(attrs={'placeholder': 'Например: 24.1.001.01'}),
         }
 
+
 def list_view(request):
     defences = Defence.objects.all()
     councils = DissertationCouncil.objects.all()
 
-    # Получаем параметры фильтрации из URL (GET-запрос)
     council_id = request.GET.get('council')
     status = request.GET.get('status')
     search = request.GET.get('search')
 
     if council_id:
-        defences = defences.filter(council_id=council_id)
+        try:
+            council_id_int = int(council_id)
+            defences = defences.filter(council_id=council_id_int)
+        except (ValueError, TypeError):
+            defences = defences.none()
+
     if status:
         defences = defences.filter(status=status)
+
     if search:
-        # Ищем по названию ИЛИ автору
-        from django.db.models import Q
         defences = defences.filter(Q(title__icontains=search) | Q(author__icontains=search))
 
     context = {
@@ -116,9 +114,11 @@ def delete_view(request, pk):
         return redirect('list')
     return render(request, 'defences/confirm_delete.html', {'defence': defence})
 
+
 def council_list_view(request):
     councils = DissertationCouncil.objects.all()
     return render(request, 'defences/council_list.html', {'councils': councils})
+
 
 def council_create_view(request):
     if not request.user.is_authenticated:
@@ -132,6 +132,7 @@ def council_create_view(request):
         form = CouncilForm()
     return render(request, 'defences/council_form.html', {'form': form, 'title': 'Добавить диссовет'})
 
+
 def council_edit_view(request, pk):
     if not request.user.is_authenticated:
         return redirect('login')
@@ -144,6 +145,7 @@ def council_edit_view(request, pk):
     else:
         form = CouncilForm(instance=council)
     return render(request, 'defences/council_form.html', {'form': form, 'title': 'Редактировать диссовет'})
+
 
 def council_delete_view(request, pk):
     if not request.user.is_authenticated:
